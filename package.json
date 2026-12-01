@@ -2,8 +2,10 @@
     "name": "advent-of-code-2026",
     "version": "1.0.0",
     "type": "module",
-    "scripts": {
-    },
+    "scripts": {},
     "keywords": [],
-    "author": ""
+    "author": "",
+    "devDependencies": {
+        "@types/bun": "^1.4.5"
+    }
 }
