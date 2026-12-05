@@ -4,15 +4,20 @@ const buttons = input.split('] ').map(button => button.replace('[', '').replace(
 const getPermutations = (buttons: string[], maxDepth: number) => {
     const depth = Math.min(maxDepth, buttons.length);
     const results: string[][] = [];
+    const alreadyDone = new Set<string>();
 
-    const permutate = (queue: string[] = []) => {
+    const permutate = (queue: string[] = [], value = 0) => {
+        const key = `${queue.length}:${value}`;
+        if (alreadyDone.has(key)) return;
+        alreadyDone.add(key);
+
         if (queue.length === depth) {
             results.push(queue);
             return
         }
 
         for (let button of buttons) {
-            permutate(queue.concat(button));
+            permutate(queue.concat(button), press(value, button));
         }
     };
 
@@ -22,12 +27,10 @@ const getPermutations = (buttons: string[], maxDepth: number) => {
 
 const existingNumbers = new Set<number>();
 
-const getNumbers = (combinations: string[][]) => combinations.reduce((currentHighest, combination) => {
-    let value = 0;
-    combination.map(button => {
+const press = (value: number, button: string): number => {
         // Backspace
         if (button === 'bksp') {
-            if (value === 0) return;
+            if (value === 0) return 0;
             value = parseInt(value.toString().slice(0, -1));
         };
 
@@ -58,9 +61,12 @@ const getNumbers = (combinations: string[][]) => combinations.reduce((currentHig
         if (button === 'oct') {
             value = parseInt(value.toString(8))
         }
-    })
-   
 
+        return value
+    }
+   
+const getNumbers = (combinations: string[][]) => combinations.reduce((currentHighest, combination) => {
+    const value = combination.reduce(press, 0);
     if (Number.isNaN(value) || existingNumbers.has(value) || value.toString().length > 4) return currentHighest;
 
     existingNumbers.add(value);
@@ -71,6 +77,17 @@ const getNumbers = (combinations: string[][]) => combinations.reduce((currentHig
 const combinations = getPermutations(buttons, 3);
 const highest = getNumbers(combinations)
 console.log(highest)
-// const maxCombinations = getPermutations(buttons, buttons.length)
-console.log(highest);
-// console.log(maxCombinations);
+
+const reachableButtons = new Set<number>([0]);
+for (const value of reachableButtons) {
+    for (const button of buttons) {
+        let next = press(value, button);
+        if (Number.isNaN(next)) continue;
+        if (next.toString().length > 4) next = value; // Exeeds 4
+        reachableButtons.add(next);
+    }
+}
+
+const highestMax = [...reachableButtons].reduce((a, b) => a + b, 0)
+
+console.log(highestMax);
